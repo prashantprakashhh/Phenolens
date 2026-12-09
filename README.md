@@ -7,8 +7,6 @@ Cloud-native bioimaging segmentation, acquisition-drift evaluation, and multimod
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![RDFLib](https://img.shields.io/badge/RDFLib-7.1.1-4B5563)
 
-Repository: [https://github.com/prashantprakashhh/Phenolens.git](https://github.com/prashantprakashhh/Phenolens.git)
-
 ## Architecture
 
 ```mermaid
