@@ -5,6 +5,7 @@ import { ActiveTab, Sidebar } from './components/Sidebar';
 import { SlideInspector } from './components/SlideInspector';
 import { BenchmarkLab } from './components/BenchmarkLab';
 import { CohortExplorer } from './components/CohortExplorer';
+import { KnowledgeGraphView } from './components/KnowledgeGraphView';
 import { ZarrRegistry } from './components/ZarrRegistry';
 
 export default function App() {
@@ -76,6 +77,7 @@ export default function App() {
           )}
           {activeTab === 'benchmark' && <BenchmarkLab slide={activeSlide} />}
           {activeTab === 'cohort' && <CohortExplorer onJumpToCell={handleJumpToCell} />}
+          {activeTab === 'kg' && <KnowledgeGraphView />}
           {activeTab === 'registry' && (
             <ZarrRegistry slide={activeSlide} onSlideIngested={handleSlideIngested} />
           )}

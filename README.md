@@ -2,29 +2,34 @@
 
 Cloud-native bioimaging segmentation, acquisition-drift evaluation, and multimodal phenotypic profiling platform.
 
+![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![RDFLib](https://img.shields.io/badge/RDFLib-7.1.1-4B5563)
+
+Repository: [https://github.com/prashantprakashhh/Phenolens.git](https://github.com/prashantprakashhh/Phenolens.git)
+
 ## Architecture
 
-```
-+-------------------------------------------------------------------------+
-|                    React 18 + TypeScript Workstation                    |
-|  [Slide Inspector]  [Benchmark & Drift Lab]  [Cohort Explorer]  [Zarr]  |
-+------------------------------------+------------------------------------+
-                                     | REST / PNG Tiles
-                                     v
-+-------------------------------------------------------------------------+
-|                        FastAPI Backend (/api/*)                         |
-|  +------------------+  +-------------------+  +----------------------+  |
-|  | Pluggable CV Zoo |  | Evaluation Engine |  | Multimodal Query Eng |  |
-|  | - Cellpose cyto3 |  | - Hungarian IoU   |  | - Phenotype filters  |  |
-|  | - MicroSAM ViT-B |  | - PQ, AJI, Dice   |  | - Compound / Cell    |  |
-|  | - UNet-2D Base   |  | - Split / Merge   |  | - Transcriptomics    |  |
-|  +------------------+  +-------------------+  +----------------------+  |
-|  +------------------+  +-------------------+                            |
-|  | Drift Simulator  |  | OME-NGFF v0.4     |  /metrics (Prometheus)     |
-|  | - PSF Defocus    |  | Multiscale Store  |  /health  (K8s probes)     |
-|  | - Vignette/Noise |  | (3-level pyramid) |                            |
-|  +------------------+  +-------------------+                            |
-+-------------------------------------------------------------------------+
+```mermaid
+flowchart LR
+    UI["React + TypeScript workstation<br/>Slide Inspector · Benchmark & Drift<br/>Cohort Explorer · Knowledge Graph · OME-Zarr Store"]
+    API["FastAPI REST API"]
+    CV["Segmentation models<br/>Cellpose · MicroSAM · UNet"]
+    EVAL["Evaluation + drift<br/>PQ · AJI · Dice · split/merge"]
+    QUERY["Multimodal cohort query"]
+    ZARR["OME-NGFF multiscale store"]
+    KG["RDFLib knowledge graph"]
+    SPARQL["SPARQL summary + query"]
+    TTL["Turtle export"]
+    UI -->|"REST / PNG"| API
+    API --> CV
+    API --> EVAL
+    API --> QUERY
+    API --> ZARR
+    API --> KG
+    KG --> SPARQL
+    KG --> TTL
 ```
 
 ## Key Capabilities
@@ -33,6 +38,8 @@ Cloud-native bioimaging segmentation, acquisition-drift evaluation, and multimod
 - **Interactive Microscopy Inspector**: Pan/zoom canvas, independent channel LUT gain sliders, toggleable Ground Truth vs. model mask overlays, click-on-cell morphological telemetry, and live acquisition drift preview.
 - **Instance Segmentation & Drift Stress-Testing**: Hungarian optimal matching (`scipy.optimize.linear_sum_assignment`) computing **Panoptic Quality (PQ = SQ x RQ)**, **Aggregated Jaccard Index (AJI)**, **Dice**, **F1**, **Split/Merge errors**, and **Area Under Drift Curve (AUDC)** across 5 optical/sensor perturbations.
 - **Multimodal Cohort Explorer**: Jointly queries quantitative cell morphology (`scikit-image` + `cKDTree` spatial distance), fluorescence intensity, compound treatment, and transcriptomic expression (`TP53`, `MKI67`, `CASP3`, `VEGFA`) with transparent execution plans.
+- **Multimodal Knowledge Graph (RDF / SPARQL 1.1)**: Materializes slides, compounds, biological pathways, transcriptomics, single-cell phenotypes, and segmentation run provenance into a thread-safe `RDFLib` graph (`pheno:` + `prov:`) with an interactive SPARQL workbench (`/api/kg/summary`, `/api/kg/sparql`) and Turtle export (`/api/kg/export.ttl`).
+- **Trainable PyTorch / MONAI 2D UNet**: Includes a 2-channel nuclear foreground + distance-map `NucleiUNet2D` model ([unet.py](backend/app/imaging/unet.py)) and training script ([train_unet.py](backend/train_unet.py)) alongside `Cellpose (cyto3)` and `MicroSAM (ViT-B)`.
 
 ## Sample Benchmark Results (`SLD-002`, HeLa Paclitaxel 50nM, 82 nuclei)
 

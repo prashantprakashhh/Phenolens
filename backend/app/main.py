@@ -2,12 +2,13 @@
 PhenoLens API Server (FastAPI).
 
 Exposes REST endpoints for:
-  - OME-Zarr slide registry & multiscale metadata
-  - Interactive multi-channel microscopy compositing + mask overlays (PNG)
-  - Instance segmentation benchmarking & synthetic drift stress-testing
-  - Quantitative phenotypic cell profiling
-  - Multimodal semantic cohort & cell retrieval
-  - Prometheus-compatible telemetry (/metrics)
+- OME-Zarr slide registry & multiscale metadata
+- Interactive multi-channel microscopy compositing + mask overlays (PNG)
+- Instance segmentation benchmarking & synthetic drift stress-testing
+- Quantitative phenotypic cell profiling
+- Multimodal semantic cohort & cell retrieval
+- RDF/SPARQL Knowledge Graph querying & Turtle export
+- Prometheus-compatible telemetry (/metrics)
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from app.config import settings
 from app.evaluation.metrics import evaluate_instance_segmentation
 from app.imaging.models import MODEL_REGISTRY, get_model
 from app.imaging.renderer import render_composite_png
+from app.kg.graph import kg
 from app.query.engine import execute_multimodal_query
 from app.schemas import (
     CellFeature,
@@ -40,6 +42,7 @@ from app.storage.repository import repo
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     repo.bootstrap()
+    kg.sync_from_repository(repo)
     yield
 
 
@@ -93,7 +96,9 @@ def list_slides():
 
 @app.post("/api/slides/ingest", response_model=SlideSummary)
 def ingest_slide(req: IngestSlideRequest):
-    return repo.ingest_slide(req)
+    slide = repo.ingest_slide(req)
+    kg.sync_from_repository(repo)
+    return slide
 
 
 @app.get("/api/slides/{slide_id}/zarr-metadata", response_model=ZarrMetadataResponse)
@@ -203,3 +208,24 @@ def query_multimodal(req: SemanticQueryRequest):
         slides=list(repo.slides.values()),
         cells_by_slide=cells_by_slide,
     )
+
+
+@app.get("/api/kg/summary")
+def get_kg_summary():
+    return kg.summary()
+
+
+@app.post("/api/kg/sparql")
+def run_kg_sparql(payload: dict):
+    query = str(payload.get("query", "")).strip()
+    if not query:
+        raise HTTPException(status_code=400, detail="SPARQL query is required")
+    try:
+        return kg.run_sparql(query)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"SPARQL error: {exc}")
+
+
+@app.get("/api/kg/export.ttl", response_class=PlainTextResponse)
+def export_kg_turtle():
+    return kg.export_turtle()

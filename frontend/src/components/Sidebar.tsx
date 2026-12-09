@@ -1,8 +1,8 @@
 import React from 'react';
-import { Microscope, Activity, Database, Search, Layers } from 'lucide-react';
+import { Microscope, Activity, Database, Search, Layers, Share2 } from 'lucide-react';
 import { SlideSummary } from '../types';
 
-export type ActiveTab = 'inspector' | 'benchmark' | 'cohort' | 'registry';
+export type ActiveTab = 'inspector' | 'benchmark' | 'cohort' | 'kg' | 'registry';
 
 interface SidebarProps {
   activeTab: ActiveTab;
@@ -17,6 +17,7 @@ const NAV_ITEMS: Array<{ id: ActiveTab; label: string; icon: React.ComponentType
   { id: 'inspector', label: 'Slide Inspector', icon: Microscope },
   { id: 'benchmark', label: 'Benchmark & Drift', icon: Activity },
   { id: 'cohort', label: 'Cohort Explorer', icon: Search },
+  { id: 'kg', label: 'Knowledge Graph', icon: Share2 },
   { id: 'registry', label: 'OME-Zarr Store', icon: Database },
 ];
 
@@ -30,7 +31,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   return (
     <aside className="w-64 shrink-0 border-r border-zinc-800 bg-[#111114] flex flex-col h-screen select-none">
-      {/* Brand Header — minimalist geometric mark, zero fluff */}
+      {/* Brand Header */}
       <div className="px-4 py-4 border-b border-zinc-800 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-label="PhenoLens Logo">

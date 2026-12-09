@@ -77,6 +77,25 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
+  getKgSummary: () =>
+    request<{
+      triple_count: number;
+      namespaces: Record<string, string>;
+      presets: Array<{ title: string; query: string }>;
+    }>('/api/kg/summary'),
+
+  runSparql: (query: string) =>
+    request<{
+      columns: string[];
+      rows: Array<Record<string, string>>;
+      row_count: number;
+    }>('/api/kg/sparql', {
+      method: 'POST',
+      body: JSON.stringify({ query }),
+    }),
+
+  kgExportUrl: () => `${API_BASE}/api/kg/export.ttl`,
+
   renderUrl: (params: {
     slideId: string;
     dapi: number;
