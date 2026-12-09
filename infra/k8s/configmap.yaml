@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: phenolens-config
+  namespace: phenolens
+data:
+  PHENOLENS_DATA_DIR: "/mnt/zarr/store"
+  PHENOLENS_CORS_ORIGINS: "https://phenolens.internal"
+  PHENOLENS_USE_CELLPOSE: "auto"

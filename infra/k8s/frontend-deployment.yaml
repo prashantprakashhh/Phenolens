@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: phenolens-web
+  namespace: phenolens
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: phenolens-web
+  template:
+    metadata:
+      labels:
+        app: phenolens-web
+    spec:
+      containers:
+        - name: web
+          image: ghcr.io/prashantprakashhh/phenolens-frontend:1.0.0
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: phenolens-web
+  namespace: phenolens
+spec:
+  selector:
+    app: phenolens-web
+  ports:
+    - port: 80
+      targetPort: 80
